@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Wallet Help Desk (unofficial demo)</title>
+<style>
+  :root { color-scheme: light dark; --bg:#f6f7f4; --card:#fff; --ink:#1c2520; --soft:#55615a; --line:#d5dbd5; --accent:#176b4d; --on:#fff; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#141916; --card:#1d2420; --ink:#eaf0ec; --soft:#a9b6ae; --line:#37423b; --accent:#74d0ab; --on:#10241b; } }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.55 system-ui, sans-serif; }
+  main { max-width:720px; margin:0 auto; padding:40px 20px 120px; }
+  h1 { font-size:2rem; line-height:1.2; margin:0 0 8px; }
+  h2 { font-size:1.25rem; margin:40px 0 12px; }
+  .soft { color:var(--soft); }
+  .warn { border:1px solid var(--accent); border-radius:8px; padding:12px 16px; margin:24px 0; }
+  details { background:var(--card); border:1px solid var(--line); border-radius:8px; margin:8px 0; padding:12px 16px; }
+  summary { cursor:pointer; font-weight:600; }
+  details p { margin:10px 0 0; }
+  label { display:block; font-weight:600; margin:14px 0 4px; }
+  input, textarea { width:100%; padding:10px; font:inherit; color:inherit; background:var(--card); border:1px solid var(--line); border-radius:6px; }
+  textarea { min-height:84px; resize:vertical; }
+  button { margin-top:16px; padding:10px 18px; font:inherit; font-weight:600; color:var(--on); background:var(--accent); border:0; border-radius:6px; cursor:pointer; }
+  :focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
+  a { color:var(--accent); }
+</style>
+<!-- Replace tpk_REPLACE_ME with the site key you create at plan.tensorpass.app/sites -->
+<script src="https://cdn.jsdelivr.net/npm/@tensorpass/aiconnect-elements@0.1/dist/aiconnect-elements.js" data-site-key="tpk_REPLACE_ME" defer></script>
+</head>
+<body>
+<main>
+  <h1>AI Wallet Help Desk</h1>
+  <p class="soft">An unofficial demo by Abdirisaq Macalin, built with AI Connect. For official help, see <a href="https://tensorpass.app/help">tensorpass.app/help</a>.</p>
+
+  <p class="warn"><strong>Never share your 12 recovery words, password or API keys</strong>, in this chat, in a bug report or with anyone offering support.</p>
+
+  <h2>Quick answers</h2>
+  <details><summary>I forgot my password</summary><p>On the lock screen, choose the restore option and enter your 12 recovery words. You can then set a new password. TensorPass keeps no copy of your words or vault, so without the words the wallet can't be restored.</p></details>
+  <details><summary>A site asks me to reload after an update</summary><p>Chrome disconnects pages that were open while the wallet updated. Reload the page to reconnect.</p></details>
+  <details><summary>My sign-in doesn't finish</summary><p>Open the wallet's side panel to see the reason, then reopen the provider's window. ChatGPT may ask you to enable device code sign-in in its Security settings.</p></details>
+  <details><summary>How do I stop a site using my AI?</summary><p>Switch the site off in the side panel. Its current answer stops, and it has to ask you again next time. The Stop button ends only one answer.</p></details>
+
+  <p>Something else? Open the chat button on this page. It answers with your own AI account.</p>
+
+  <h2>Turn a problem into a clear report</h2>
+  <p class="soft">Nothing you type in this form leaves your browser.</p>
+  <form id="f">
+    <label for="env">Browser or device, and AI Wallet version</label><input id="env" required>
+    <label for="steps">What did you do, step by step? One step per line</label><textarea id="steps" required></textarea>
+    <label for="exp">What did you expect?</label><input id="exp" required>
+    <label for="act">What happened instead? Include any error number</label><textarea id="act" required></textarea>
+    <button>Create report</button>
+  </form>
+  <div id="result" hidden>
+    <label for="out">Your report</label><textarea id="out" readonly rows="14"></textarea>
+    <button type="button" id="copy">Copy report</button> <span id="msg" role="status"></span>
+  </div>
+</main>
+
+<aiconnect-chat variant="popup" heading="AI Wallet help" system="You are the assistant on an unofficial AI Wallet help demo. Answer in short, warm, plain English. Use only these facts. AI Wallet stores AI accounts in an encrypted vault on the user's device. Forgotten password: use the restore option on the lock screen with the 12 recovery words, then set a new password; without the words the wallet cannot be restored. After a wallet update, reload the page. If a sign-in fails, the side panel shows the reason; ChatGPT may need device code sign-in enabled in its Security settings. To stop a site, switch it off in the side panel; Stop ends one answer only. Error numbers are explained on the TensorPass protocol page. Report problems at the end of the wallet's Settings, or email hello@tensorpass.app. If the facts do not cover the question, say you do not know and point to hello@tensorpass.app; never guess about prices, refunds or security. Never ask for recovery words, passwords or API keys, and tell anyone who shares them to stop. For a problem, ask one question at a time: browser or device, wallet version, steps, expected result, actual result."></aiconnect-chat>
+
+<script>
+  const $ = id => document.getElementById(id);
+  $('f').addEventListener('submit', e => {
+    e.preventDefault();
+    const steps = $('steps').value.split('\n').map(s => s.trim()).filter(Boolean).map((s, i) => `${i + 1}. ${s}`).join('\n');
+    $('out').value = `### Environment\n${$('env').value.trim()}\n\n### Steps to reproduce\n${steps}\n\n### Expected\n${$('exp').value.trim()}\n\n### Actual\n${$('act').value.trim()}\n`;
+    $('msg').textContent = '';
+    $('result').hidden = false;
+    $('out').focus();
+  });
+  $('copy').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText($('out').value); $('msg').textContent = 'Copied'; }
+    catch { $('out').select(); $('msg').textContent = 'Press Ctrl or Cmd + C to copy'; }
+  });
+</script>
+</body>
+</html>
